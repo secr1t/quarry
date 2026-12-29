@@ -1,252 +1,126 @@
 # Quarry
 
-Quarry is a lightweight CLI utility for searching the web and opening favorite websites from the terminal.
+**A lightweight web search CLI written in Rust.**
 
-It provides a simple interface for multiple search engines through configurable names and shortcuts, with bundled defaults and a user configuration layer.
+Search the web and open your favorite websites directly from the terminal, using configurable search engines, shortcuts and a TOML configuration.
 
-## Features
+---
 
-- Search multiple websites from one command.
-- Use full engine names or short shortcuts.
-- Add, inspect, list, and remove search engines.
-- Open, add, list, and remove favorite websites.
-- Configure search engines and favorites with TOML.
-- Built-in default configuration with optional user overrides.
-- Use the system default browser or configure a specific browser.
-- Available through both `quarry` and the shorter `q` binary.
+## Installation
 
-## Usage
+Requires Rust and Cargo.
 
-### Search
-
-Search using a full engine name:
-
-```bash
-quarry youtube "hollow knight"
-quarry google "rust wgpu"
+```sh
+git clone https://github.com/secr1t/quarry.git
+cd quarry
+cargo install --path . --locked
 ```
 
-Search using a shortcut:
+Both `quarry` and `q` are installed and share the same commands and configuration.
 
-```bash
-quarry y "hollow knight"
-quarry g "rust wgpu"
-```
+## Quick start
 
-The same commands are available through the short binary:
-
-```bash
-q youtube "hollow knight"
+```sh
+q g "rust wgpu"
 q y "hollow knight"
+quarry google "linux networking"
+quarry favorites github
 ```
 
 ### Search engines
 
-List configured search engines:
+Use the engine name or its shortcut:
 
-```bash
-quarry engine list
+| Shortcut | Engine |
+| :--- | :--- |
+| `g` | Google |
+| `y` | YouTube |
+| `r` | Reddit |
+| `b` | Bing |
+| `d` | DuckDuckGo |
+| `gh` | GitHub |
+| `w` | Wikipedia |
+
+### Commands
+
+| Command | Description |
+| :--- | :--- |
+| `q <engine> <query>` | Search using an engine name or shortcut |
+| `q engine list` | List available engines |
+| `q engine info <engine>` | Inspect an engine |
+| `q engine add <name> <shortcut> <url>` | Add an engine |
+| `q engine remove <engine>` | Remove an engine by name or shortcut |
+| `q favorites list` | List favorites |
+| `q favorites <name>` | Open a favorite |
+| `q favorites add <name> <url>` | Add a favorite |
+| `q favorites remove <name>` | Remove a favorite |
+| `q list` | List engines and favorites |
+| `q help` | Display help |
+
+Examples:
+
+```sh
+q engine add stackoverflow so "https://stackoverflow.com/search?q={query}"
+q so "Rust ownership"
+q engine remove so
+
+q favorites add gitlab "https://gitlab.com"
+q favorites gitlab
+q favorites remove gitlab
 ```
 
-Inspect an engine by name or shortcut:
-
-```bash
-quarry engine info youtube
-quarry engine info y
-```
-
-Add a search engine:
-
-```bash
-quarry engine add stackoverflow so "https://stackoverflow.com/search?q={query}"
-```
-
-Remove a search engine by name or shortcut:
-
-```bash
-quarry engine remove stackoverflow
-quarry engine remove so
-```
-
-The URL must contain `{query}`, which Quarry replaces with the search query.
-
-### Favorites
-
-List favorites:
-
-```bash
-quarry favorites list
-```
-
-Open a favorite:
-
-```bash
-quarry favorites github
-```
-
-Add a favorite:
-
-```bash
-quarry favorites add gitlab "https://gitlab.com"
-```
-
-Remove a favorite:
-
-```bash
-quarry favorites remove gitlab
-```
-
-### Other commands
-
-Show help:
-
-```bash
-quarry help
-```
-
-List both search engines and favorites:
-
-```bash
-quarry list
-```
+An engine's URL template should include `{query}`, which Quarry replaces with the search query.
 
 ## Configuration
 
-Quarry uses TOML for configuration.
+The default configuration is bundled into the binary. User settings are merged with these defaults at startup and never modify the bundled configuration.
 
-The default configuration is bundled into the binary at compile time. User configuration can override or extend it without modifying the built-in defaults.
+| Setting | Location |
+| :--- | :--- |
+| Default config | [`assets/config.toml`](assets/config.toml) |
+| User config | `~/.config/quarry/config.toml` |
+| XDG override | `$XDG_CONFIG_HOME/quarry/config.toml` |
 
-On Linux, the user configuration is loaded from:
-
-```text
-~/.config/quarry/config.toml
-```
-
-or from `$XDG_CONFIG_HOME/quarry/config.toml` when `XDG_CONFIG_HOME` is set.
-
-Quarry creates the configuration directory and file automatically when a command modifies the user configuration.
+Quarry creates the user configuration automatically when a command modifies it. Removing a built-in engine or favorite records the removal in the user config.
 
 ### Browser
 
-The default configuration uses `xdg-open`, which delegates URL handling to the system's default application:
-
-```toml
-browser = "xdg-open"
-```
-
-A specific browser can be configured instead:
+The default browser command is `xdg-open`. You can override it with a specific browser:
 
 ```toml
 browser = "firefox"
 ```
 
-### Search engines
-
-A search engine is defined by a name, a shortcut, and a URL template:
-
-```toml
-[search_engines.youtube]
-shortcut = "y"
-url = "https://www.youtube.com/results?search_query={query}"
-```
-
-This makes both of the following commands available:
-
-```bash
-quarry youtube "hollow knight"
-quarry y "hollow knight"
-```
-
-### Favorites
-
-Favorites are simple name-to-URL mappings:
-
-```toml
-[favorites]
-github = "https://github.com"
-arch = "https://wiki.archlinux.org"
-```
-
-### User configuration and defaults
-
-The built-in configuration is never modified by Quarry. User settings are stored separately and merged with the defaults when Quarry starts.
-
-For example, adding a custom search engine creates an entry in the user configuration:
+### Search engines and favorites
 
 ```toml
 [search_engines.stackoverflow]
 shortcut = "so"
 url = "https://stackoverflow.com/search?q={query}"
+
+[favorites]
+github = "https://github.com"
+arch = "https://wiki.archlinux.org"
 ```
-
-Removing a built-in search engine records that removal in the user configuration rather than changing the bundled defaults.
-
-## Installation
-
-Build and install Quarry with Cargo:
-
-```bash
-cargo install --path .
-```
-
-The package provides two binaries:
-
-```text
-quarry
-q
-```
-
-Both use the same underlying code and configuration.
 
 ## Development
 
-Clone the repository:
-
-```bash
-git clone https://github.com/secr1t/quarry.git
-cd quarry
+```sh
+cargo run --bin quarry -- help
+cargo run --bin q -- y "hollow knight"
+cargo build --release --locked
 ```
 
-Run Quarry directly with Cargo:
+### Project structure
 
-```bash
-cargo run -- help
-cargo run -- y "hollow knight"
-```
-
-Build the release binary:
-
-```bash
-cargo build --release
-```
-
-## Project structure
-
-```text
-quarry/
-├── assets/
-│   ├── config.toml
-│   └── help.toml
-├── src/
-│   ├── bin/
-│   │   └── q.rs
-│   ├── commands/
-│   │   ├── engine.rs
-│   │   ├── favorites.rs
-│   │   ├── help.rs
-│   │   ├── list.rs
-│   │   ├── mod.rs
-│   │   └── search.rs
-│   ├── core/
-│   │   ├── config.rs
-│   │   └── mod.rs
-│   ├── lib.rs
-│   └── main.rs
-└── Cargo.toml
-```
+| Path | Purpose |
+| :--- | :--- |
+| [`assets/`](assets/) | Bundled configuration and help |
+| [`src/commands/`](src/commands/) | Search, engine and favorite commands |
+| [`src/core/`](src/core/) | Configuration loading and persistence |
+| [`src/main.rs`](src/main.rs) | Main CLI entry point |
+| [`src/bin/q.rs`](src/bin/q.rs) | Short CLI entry point |
 
 ## License
 
-Quarry is free software licensed under the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
-
-See [LICENSE](LICENSE) for the full license text.
+GNU General Public License v3.0 or later. See [COPYRIGHT](COPYRIGHT) for the full license text.
