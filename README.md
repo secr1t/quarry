@@ -69,7 +69,7 @@ q favorites gitlab
 q favorites remove gitlab
 ```
 
-An engine's URL template should include `{query}`, which Quarry replaces with the search query.
+An engine's URL template should include `{query}`, which Quarry replaces with the percent-encoded search query. Characters such as `+`, `&`, `#`, and non-ASCII text are preserved when decoded by the search engine.
 
 ## Configuration
 
